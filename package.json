@@ -1,0 +1,20 @@
+{
+  "name": "sweatbox-landing-backend",
+  "version": "1.0.0",
+  "description": "Public Landing Page API for SweatBox APG",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "mongoose": "^8.24.12"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
