@@ -5,7 +5,8 @@ const inquirySchema = new mongoose.Schema({
   email: { type: String, required: true, trim: true, lowercase: true },
   phone: { type: String, default: '', trim: true },
   message: { type: String, required: true, trim: true },
-  branch: { type: String, default: 'general', trim: true }
+  branch: { type: String, default: 'general', trim: true },
+  status: { type: String, enum: ['NEW', 'CONTACTED', 'RESOLVED'], default: 'NEW' }
 }, { timestamps: true });
 
 export default mongoose.model('Inquiry', inquirySchema);

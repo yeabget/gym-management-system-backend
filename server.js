@@ -9,16 +9,25 @@ import scheduleRoutes from './src/routes/schedule.routes.js';
 import galleryRoutes from './src/routes/gallery.routes.js';
 import registrationsRoutes from './src/routes/registrations.routes.js';
 import inquiriesRoutes from './src/routes/inquiries.routes.js';
+import authRoutes from './src/routes/auth.routes.js';
+import adminRoutes from './src/routes/admin.routes.js';
+import memberRoutes from './src/routes/member.routes.js';
 
 dotenv.config();
 
 const app = express();
 
 // Middleware
-app.use(cors({ origin: process.env.CLIENT_URL || '*' }));
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  credentials: true
+}));
 app.use(express.json());
 
 // Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/member', memberRoutes);
 app.use('/api/plans', plansRoutes);
 app.use('/api/day-passes', dayPassesRoutes);
 app.use('/api/schedules', scheduleRoutes);

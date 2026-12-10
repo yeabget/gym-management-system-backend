@@ -2,140 +2,97 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import Plan from './src/models/Plan.js';
 import DayPass from './src/models/DayPass.js';
-import Schedule from './src/models/Schedule.js';
-import Gallery from './src/models/Gallery.js';
 
 dotenv.config();
 
 const initialPlans = [
   {
-    id: 'p1',
-    name: 'Individual Membership',
-    isPopular: true,
-    note: 'Full gym floor access',
-    price: '3,000',
+    id: 'individual-full-access',
+    name: 'Individual (Full Access)',
+    note: 'Standard gym & facility access',
     periods: [
-      { duration: '3 Months', price: '3,000' },
-      { duration: '6 Months', price: '5,500' },
-      { duration: '12 Months', price: '10,000' }
+      { duration: '3 Months', price: '19,999' },
+      { duration: '6 Months', price: '35,999' },
+      { duration: '12 Months', price: '67,999' }
     ]
   },
   {
-    id: 'p2',
-    name: 'CrossFit Group Plan',
-    isPopular: false,
-    note: 'Includes scheduled group sessions',
-    price: '4,500',
+    id: 'individual-off-peak',
+    name: 'Individual (Off-Peak)',
+    note: 'Access restricted to 11:00 AM–3:00 PM',
     periods: [
-      { duration: '3 Months', price: '4,500' },
-      { duration: '6 Months', price: '8,000' },
-      { duration: '12 Months', price: '15,000' }
+      { duration: '3 Months', price: '14,999' },
+      { duration: '6 Months', price: '26,999' },
+      { duration: '12 Months', price: '49,999' }
+    ]
+  },
+  {
+    id: 'crossfit-class',
+    name: 'CrossFit Class',
+    note: 'Includes scheduled CrossFit group sessions',
+    periods: [
+      { duration: '3 Months', price: '29,999' },
+      { duration: '6 Months', price: '54,999' },
+      { duration: '12 Months', price: '99,999' }
+    ]
+  },
+  {
+    id: 'crossfit-class-pro',
+    name: 'CrossFit Class Pro',
+    note: 'Expanded CrossFit & performance access',
+    periods: [
+      { duration: '3 Months', price: '34,999' },
+      { duration: '6 Months', price: '65,999' },
+      { duration: '12 Months', price: '119,999' }
+    ]
+  },
+  {
+    id: 'personal-training-boxing',
+    name: 'Personal Training / Boxing / Kickboxing',
+    note: 'Base membership plus dedicated coach rate',
+    periods: [
+      { duration: '3 Months', price: '19,999 + Trainer Fee' },
+      { duration: '6 Months', price: '35,999 + Trainer Fee' },
+      { duration: '12 Months', price: '67,999 + Trainer Fee' }
     ]
   }
 ];
 
 const initialDayPasses = [
   {
-    id: 'dp1',
-    name: 'Standard Day Pass',
-    price: '500',
-    note: 'Single-day open gym access'
+    id: 'gym-day-pass',
+    name: 'Standard Gym Day Pass',
+    price: '999',
+    note: 'With a trainer: 1,499 ETB'
   },
-  {
-    id: 'dp2',
-    name: 'Day Pass + Coach Session',
-    price: '900',
-    note: 'Single-day access with trainer guidance'
-  }
+  { id: 'group-class-day-pass', name: 'Group Class Day Pass', price: '1,499' },
+  { id: 'boxing-day-pass', name: 'Boxing / Kickboxing Day Pass', price: '1,799' },
+  { id: 'kids-gymnastics-day-pass', name: 'Kids Gymnastics Day Pass', price: '699' },
+  { id: 'nutrition-consultation', name: 'Nutritional Consultation', price: '699' }
 ];
 
-const initialSchedules = [
-  {
-    branchKey: 'bole',
-    hours: '5:00 AM – 10:00 PM Daily',
-    offPeak: '11:00 AM – 3:00 PM Daily',
-    slots: [
-      {
-        id: 'b1',
-        title: 'Morning Group Classes',
-        category: 'Group Fitness',
-        time: '9:00 AM – 10:00 AM',
-        coach: 'Staff Coach',
-        days: ['Mon', 'Wed', 'Fri']
-      },
-      {
-        id: 'b2',
-        title: 'Evening CrossFit Group',
-        category: 'CrossFit / HIIT',
-        time: '6:00 PM',
-        coach: 'Coach Esubalew',
-        days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+const syncById = async (Model, records) => {
+  await Model.bulkWrite(
+    records.map((record) => ({
+      replaceOne: {
+        filter: { id: record.id },
+        replacement: record,
+        upsert: true
       }
-    ]
-  },
-  {
-    branchKey: 'bisrate',
-    hours: '5:30 AM – 10:00 PM Daily',
-    offPeak: '11:00 AM – 3:00 PM Daily',
-    slots: [
-      {
-        id: 'bg1',
-        title: 'Midday Conditioning',
-        category: 'Conditioning',
-        time: '12:00 PM – 1:00 PM',
-        coach: 'Staff Coach',
-        days: ['Tue', 'Thu', 'Sat']
-      }
-    ]
-  },
-  {
-    branchKey: 'summit',
-    hours: '5:30 AM – 10:00 PM Daily',
-    offPeak: '11:00 AM – 3:00 PM Daily',
-    slots: [
-      {
-        id: 's1',
-        title: 'Evening Strength & Core',
-        category: 'Strength',
-        time: '5:30 PM – 6:30 PM',
-        coach: 'Staff Coach',
-        days: ['Mon', 'Wed', 'Fri']
-      }
-    ]
-  }
-];
-
-const initialGallery = [
-  {
-    id: 7,
-    title: 'Strength & Conditioning Floor',
-    image: '/images/g7.jpg',
-    description: 'Free weights and performance racks.'
-  },
-  {
-    id: 8,
-    title: 'Group Training Zone',
-    image: '/images/g8.jpg',
-    description: 'Dedicated space for structured classes.'
-  }
-];
+    }))
+  );
+  await Model.deleteMany({ id: { $nin: records.map((record) => record.id) } });
+};
 
 const seedDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('Connected to MongoDB Atlas for seeding...');
 
-    await Plan.deleteMany({});
-    await DayPass.deleteMany({});
-    await Schedule.deleteMany({});
-    await Gallery.deleteMany({});
+    await syncById(Plan, initialPlans);
+    await syncById(DayPass, initialDayPasses);
 
-    await Plan.insertMany(initialPlans);
-    await DayPass.insertMany(initialDayPasses);
-    await Schedule.insertMany(initialSchedules);
-    await Gallery.insertMany(initialGallery);
-
-    console.log('Database seeded successfully!');
+    console.log('Pricing plans and day passes seeded successfully!');
     process.exit(0);
   } catch (err) {
     console.error('Seeding failed:', err);
